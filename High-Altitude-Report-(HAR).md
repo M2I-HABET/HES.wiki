@@ -31,7 +31,8 @@ HAR can receive power from three different sources. The first source is a standa
 
 HAR is equipped with a Li-Ion battery charging circuit that can keep the Li-Ion battery charged. HAR will automatically switch to the Li-Ion battery source if the 5 V input is lost. This can happen without triggering a brown-out condition on the microcontroller. For this reason, it is recommended to use an external power source during normal operation and switch to the backup battery only if needed. 
 
-### A note on LoRa transmissions: The LoRa modules we use require a 5 V supply to deliver the full 1 watt. Testing has shown that the LoRa module delivers close to 1 watt with a fully charged Li-Ion battery. However, as that battery drains, the power output will also decrease. This is another reason the standard operations of HAR should be on a clean, regulated 5V source. 
+### A note on LoRa transmissions: 
+The LoRa modules we use require a 5 V supply to deliver the full 1 watt. Testing has shown that the LoRa module delivers close to 1 watt with a fully charged Li-Ion battery. However, as that battery drains, the power output will also decrease. This is another reason the standard operations of HAR should be on a clean, regulated 5V source. 
 
 ## Data Retrieval and Storage
 The MicroMod board used contains an SD card slot for a MicroSD card. The SD Card must be formatted as FAT16 or FAT32. The amount of data being stored is typically small, usually less than 2 MB. Therefore, a large SD card is not required. A 1, 4, or even 8 GB card is more than enough for the data HAR stores. The rate the data is stored is also not very high. So it does not need to be a high-speed SD card. It is recommended that a high-quality SD card from a reputable manufacture is used to help ensure data integrity. 
