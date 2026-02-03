@@ -36,3 +36,34 @@ The LoRa modules we use require a 5 V supply to deliver the full 1 watt. Testing
 
 ## Data Retrieval and Storage
 The MicroMod board used contains an SD card slot for a MicroSD card. The SD Card must be formatted as FAT16 or FAT32. The amount of data being stored is typically small, usually less than 2 MB. Therefore, a large SD card is not required. A 1, 4, or even 8 GB card is more than enough for the data HAR stores. The rate the data is stored is also not very high. So it does not need to be a high-speed SD card. It is recommended that a high-quality SD card from a reputable manufacture is used to help ensure data integrity. 
+
+## Data Storage Specification
+For HAR, our data is stored in a CSV file with no headers. We can use Pandas to easily import this as a Pandas dataframe which makes it easy to access and manipulate our data as needed. For HABET, HAR is stored in the following format with some example data below. Note that we store data as integers. This is more efficient than storing floating values. For that reason, we need to post-process this data. The code below reads the data, processes and converts it to floating values and any other conversion needed, updates the timestamp to include the date, and finally adds a header to the data.
+
+| Device | GPS Time | Latitude | Longitude | Altitude | GPS Heading | GPS Speed | GPS PDOP | Pressure | Temperature | Humidity |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| $HAR | 17:53:1 | 377089266 | -892166587 | 137947 | 24159052 | 385 | 138 | 100094 | 3870  | 15912 |
+
+
+```Python
+har_df = pd.read_csv('data/HARdata.csv')
+har_df.columns =['Device','Time', 'Lat', 'Lon', 'Altitude', 'Heading','Speed','PDOP','Pressure','Temp','Humidity']
+# Convert data
+# Data is stored as integers for efficiency. This "unpacks" that to the proper values
+har_df['Lon'] /= 10000000
+har_df['Lat'] /= 10000000
+har_df['Altitude'] /= 1000
+har_df['Temp'] = har_df.Temp / 100
+har_df['Humidity'] = har_df.Humidity / 1000
+har_df['Pressure'] = har_df.Pressure / 100
+har_df['Time'] = pd.to_datetime(launch_date.strftime('%Y-%m-%d ') + har_df['Time'],format='%Y-%m-%d %H:%M:%S')
+har_df['Speed'] = har_df.Speed / 10
+har_df['PDOP'] = har_df.PDOP / 10
+har_df['Heading'] = har_df.Heading / 100000
+
+# First, ensure that your 'Time' column is timezone-aware
+har_df['Time'] = pd.to_datetime(har_df['Time']).dt.tz_localize('UTC')
+
+# Now convert from UTC to Central Time
+har_df['Time'] = har_df['Time'].dt.tz_convert('America/Chicago')
+```
